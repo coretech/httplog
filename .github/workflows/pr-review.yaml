@@ -1,0 +1,30 @@
+name: Claude PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 'PR number to review'
+        required: true
+        type: number
+      claude_code_oauth_token:
+        description: 'Claude OAuth token (overrides repo secret CLAUDE_CODE_OAUTH_TOKEN)'
+        required: false
+        type: string
+
+jobs:
+  review:
+    uses: coretech/ai-prompts/.github/workflows/pr-review.yaml@prr-1
+    with:
+      pr_number: ${{ inputs.pr_number }}
+      #max_turns: 100 # the agent will make 50 calls by default and stop. override if needed.
+      #timeout_minutes: 30 # the agent will timeout after 20 minutes by default and stop. override if needed.
+      #prompt: |
+      #  any additional instructions while reviewing the PR should be added here. remember to indent the
+      #  instructions 2 spaces. check out the existing prompt at the 'uses' location above and, where, in those
+      #  instructions, these additional instructions will be appended.
+      #  remember - the default prompt is already quite comprehensive, so only add instructions not already covered.
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.claude_code_oauth_token || secrets.CLAUDE_CODE_OAUTH_TOKEN }}
